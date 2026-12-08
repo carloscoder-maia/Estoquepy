@@ -75,12 +75,13 @@ class ProdutoRepository:
         return db.scalars(consulta).all()
 
     # Buscar produto com bloqueio de registro
-    def buscar_para_movimentacao(
-        self, db: Session, produto_id: int
-    ):
-        consulta = select(Produto).where(
-            Produto.id == produto_id
-        ).with_for_update()
+    def buscar_para_movimentacao(self, db: Session, produto_id: int):
+        consulta = (
+            select(Produto)
+            .where(Produto.id == produto_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
 
         return db.scalars(consulta).first()
 
