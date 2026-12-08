@@ -1,4 +1,8 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
+from core.database import engine
 
 from routes.autenticacao import router as autenticacao_router
 from routes.categoria import router as categoria_router
@@ -25,3 +29,13 @@ app.include_router(movimentacao_router)
 @app.get("/")
 def home():
     return {"message": "StockPy API", "status": "online"}
+
+
+@app.get("/health", include_in_schema=False)
+def health():
+    try:
+        with engine.connect() as conexao:
+            conexao.execute(text("SELECT 1"))
+    except SQLAlchemyError as erro:
+        raise HTTPException(status_code=503, detail="Banco indisponível.") from erro
+    return {"status": "online"}

@@ -44,3 +44,20 @@ Crie um banco PostgreSQL separado chamado `stockpy_test`. Preencha `TEST_DATABAS
 python -m alembic -x ambiente=teste upgrade head
 python -m pytest -q
 ```
+
+## Deploy de demonstração no Render
+
+O arquivo `render.yaml` define um Blueprint com um serviço Python e um
+PostgreSQL de demonstração gratuitos na mesma região. O banco gratuito expira
+após 30 dias. Use esse ambiente para dados fictícios.
+
+No Render, crie um Blueprint vinculado à branch `main` deste repositório. Na
+configuração inicial, informe `ADMIN_EMAIL` e `ADMIN_PASSWORD` como valores
+privados. O Render gera a chave JWT e injeta a URL interna do banco. O serviço
+aplica as migrações e cria o primeiro administrador antes de iniciar. Após
+confirmar o login, remova as duas variáveis de inicialização do administrador.
+
+O endereço criado pelo Render oferece `/docs` e `/health`. O GitHub Actions
+roda as migrações e a suíte em um PostgreSQL isolado. Depois que o Blueprint
+estiver conectado, pushes na `main` disparam o deploy após a aprovação dos
+checks de CI.

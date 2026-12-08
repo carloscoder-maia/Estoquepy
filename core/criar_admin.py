@@ -9,6 +9,10 @@ from schemas.usuario import UsuarioCreate, UsuarioPermissaoUpdate
 from services.usuario import UsuarioDuplicadoError, UsuarioService
 
 
+class AdminExistenteError(ValueError):
+    pass
+
+
 def criar_primeiro_admin(dados: UsuarioCreate) -> None:
     service = UsuarioService()
     with SessionLocal.begin() as db:
@@ -19,7 +23,7 @@ def criar_primeiro_admin(dados: UsuarioCreate) -> None:
             .limit(1)
         )
         if admin is not None:
-            raise ValueError("O banco já tem um administrador ativo.")
+            raise AdminExistenteError("O banco já tem um administrador ativo.")
 
         usuario = service.criar(db, dados)
         service.repository.atualizar_permissao(
