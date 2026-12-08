@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 
 from routes.autenticacao import router as autenticacao_router
+from routes.categoria import router as categoria_router
+from routes.fornecedor import router as fornecedor_router
 from routes.usuario import router as usuario_router
 
 
@@ -12,6 +14,8 @@ app = FastAPI(
 
 app.include_router(autenticacao_router)
 app.include_router(usuario_router)
+app.include_router(categoria_router)
+app.include_router(fornecedor_router)
 
 
 @app.get("/")
